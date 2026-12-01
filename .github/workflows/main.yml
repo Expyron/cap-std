@@ -201,7 +201,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        build: [stable, windows-latest, windows-2022, macos-latest, macos-14, beta, ubuntu-22.04, aarch64-ubuntu]
+        build: [stable, windows-latest, windows-2022, macos-latest, macos-15, beta, ubuntu-22.04, aarch64-ubuntu]
         include:
           - build: stable
             os: ubuntu-latest
@@ -215,8 +215,8 @@ jobs:
           - build: macos-latest
             os: macos-latest
             rust: stable
-          - build: macos-14
-            os: macos-14
+          - build: macos-15
+            os: macos-15
             rust: stable
           - build: beta
             os: ubuntu-latest
