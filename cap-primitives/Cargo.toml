@@ -33,7 +33,7 @@ rustix-linux-procfs = "0.1.1"
 winx = "0.36.0"
 
 [target.'cfg(windows)'.dependencies.windows-sys]
-version = ">=0.60, <0.62"
+version = ">=0.60, <0.102"
 features = [
     "Win32_Foundation",
     "Win32_Security",
