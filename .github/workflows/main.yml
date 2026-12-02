@@ -125,21 +125,7 @@ jobs:
     env: { CARGO_BUILD_WARNINGS: deny }
     strategy:
       matrix:
-        build: [stable, windows-latest, windows-2022, macos-latest, macos-15, aarch64-ubuntu]
-        include:
-          - build: stable
-            os: ubuntu-latest
-          - build: windows-latest
-            os: windows-latest
-          - build: windows-2022
-            os: windows-2022
-          - build: macos-latest
-            os: macos-latest
-          - build: macos-15
-            os: macos-15
-          - build: aarch64-ubuntu
-            os: ubuntu-26.04-arm
-
+        os: [ubuntu-latest, ubuntu-26.04-arm, windows-latest, windows-2022, macos-latest, macos-15]
     steps:
     - uses: actions/checkout@v7
     - run: rustup install --default stable
