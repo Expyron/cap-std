@@ -18,7 +18,7 @@ jobs:
     - run: cargo fmt --all -- --check
 
   check_cross:
-    name: Check Cross-Compilation
+    name: Check cross-compilation (Ubuntu, ${{ matrix.rust }})
     runs-on: ubuntu-latest
     env: ${{ matrix.env }}
     strategy:
@@ -67,7 +67,7 @@ jobs:
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=i686-unknown-linux-musl
 
   check_cross_windows:
-    name: Check Cross-Compilation on Windows
+    name: Check cross-compilation (Windows, ${{ matrix.rust }})
     runs-on: windows-latest
     env: ${{ matrix.env }}
     strategy:
@@ -93,7 +93,7 @@ jobs:
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=i686-pc-windows-gnu
 
   check_cross_nightly:
-    name: Check Cross-Compilation on Rust nightly
+    name: Check cross-compilation (Ubuntu, nightly)
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -145,7 +145,7 @@ jobs:
     - run: cd cap-std && cargo check --features=fs_utf8 --release -vv --target=wasm32-wasip1
 
   check_cross_nightly_windows:
-    name: Check Cross-Compilation on Rust nightly on Windows
+    name: Check cross-compilation (Windows, nightly)
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@v4
@@ -165,7 +165,7 @@ jobs:
     - run: cargo check --workspace --all-targets --all-features --release -vv --target=aarch64-pc-windows-msvc
 
   test:
-    name: Test
+    name: Test (${{ matrix.os }}, ${{ matrix.rust }})
     runs-on: ${{ matrix.os }}
     env: ${{ matrix.env }}
     strategy:
@@ -213,7 +213,7 @@ jobs:
       fail-fast: false
       matrix:
         freebsd_version: ["14.4", "15.0"]
-    name: FreeBSD ${{ matrix.freebsd_version }}
+    name: Test (FreeBSD ${{ matrix.freebsd_version }})
     steps:
       - uses: actions/checkout@v6
       - name: Start VM
@@ -234,7 +234,7 @@ jobs:
           CARGO_BUILD_WARNINGS=deny cargo test --features=fs_utf8 --workspace
 
   test_nightly:
-    name: Test with Rust nightly
+    name: Test (${{ matrix.os }}, nightly)
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -247,7 +247,7 @@ jobs:
     - run: cargo test --all-features --workspace
 
   test_musl:
-    name: Test on Musl
+    name: Test on musl
     runs-on: ubuntu-latest
     env: { CARGO_BUILD_WARNINGS: deny }
     steps:
@@ -282,7 +282,7 @@ jobs:
     - run: cargo test --all-features --workspace
 
   test_msrv:
-    name: Test
+    name: Test MSRV (Rust 1.70)
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -302,7 +302,7 @@ jobs:
     - run: RUST_BACKTRACE=1 cargo test --workspace --features=fs_utf8,arf_strings
 
   fuzz_targets:
-    name: Fuzz Targets
+    name: Build-test fuzz targets
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
