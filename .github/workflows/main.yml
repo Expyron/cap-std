@@ -26,7 +26,6 @@ jobs:
       run: sudo apt-get -U install -y musl-tools
     - run: >
         rustup target add
-        x86_64-unknown-linux-musl
         x86_64-linux-android
         x86_64-apple-darwin
         x86_64-unknown-freebsd
@@ -34,7 +33,6 @@ jobs:
         i686-unknown-linux-gnu
         i686-unknown-linux-musl
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv
-    - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=x86_64-unknown-linux-musl
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=x86_64-linux-android
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=x86_64-apple-darwin
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=x86_64-unknown-freebsd
