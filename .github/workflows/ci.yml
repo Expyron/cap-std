@@ -2,6 +2,26 @@ name: CI
 on: workflow_call
 
 jobs:
+  pr_history:
+    name: Require linear history without backmerges
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check for merge commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          merges=$(git log --merges --pretty=oneline "$BASE".."$HEAD")
+          if [ -n "$merges" ]; then
+            echo "Please rebase this PR rather than merging main into it:"
+            printf '%s\n' "$merges"
+            exit 1
+          fi
+
   rustfmt:
     name: Rustfmt
     runs-on: ubuntu-latest
