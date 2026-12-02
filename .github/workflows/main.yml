@@ -139,7 +139,7 @@ jobs:
     env: ${{ matrix.env }}
     strategy:
       matrix:
-        build: [stable, windows-latest, windows-2022, macos-latest, macos-15, beta, ubuntu-22.04, aarch64-ubuntu]
+        build: [stable, windows-latest, windows-2022, macos-latest, macos-15, beta, aarch64-ubuntu]
         include:
           - env: { CARGO_BUILD_WARNINGS: deny }
           - build: stable
@@ -161,9 +161,6 @@ jobs:
             os: ubuntu-latest
             rust: beta
             env: {}
-          - build: ubuntu-22.04
-            os: ubuntu-22.04
-            rust: stable
           - build: aarch64-ubuntu
             os: ubuntu-26.04-arm
             rust: stable
