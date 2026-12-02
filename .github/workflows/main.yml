@@ -68,21 +68,15 @@ jobs:
 
   check_cross_windows:
     name: Check Cross-Compilation on Windows
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     env: ${{ matrix.env }}
     strategy:
       matrix:
-        build: [stable, beta]
         include:
-          - env: { CARGO_BUILD_WARNINGS: deny }
-          - build: stable
-            os: windows-latest
-            rust: stable
-          - build: beta
-            os: windows-latest
-            rust: beta
+          - rust: stable
+            env: { CARGO_BUILD_WARNINGS: deny }
+          - rust: beta
             env: {}
-
     steps:
     - uses: actions/checkout@v4
       with:
