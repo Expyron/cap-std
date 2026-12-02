@@ -12,8 +12,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default stable
     - run: cargo fmt --all -- --check
 
@@ -30,8 +28,6 @@ jobs:
             env: {}
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default ${{ matrix.rust }}
 
     - name: Install musl-tools
@@ -79,8 +75,6 @@ jobs:
             env: {}
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default ${{ matrix.rust }}
     - run: >
         rustup target add
@@ -97,8 +91,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default nightly
 
     - name: Install musl-tools
@@ -149,8 +141,6 @@ jobs:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default nightly
     - run: >
         rustup target add
@@ -201,8 +191,6 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default ${{ matrix.rust }}
     - run: cargo test --features fs_utf8 --workspace
       env: { RUST_BACKTRACE: 1 }
@@ -241,8 +229,6 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default nightly
     - run: cargo test --all-features --workspace
 
@@ -252,8 +238,6 @@ jobs:
     env: { CARGO_BUILD_WARNINGS: deny }
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default stable
 
     - name: Install musl-tools
@@ -276,8 +260,6 @@ jobs:
       RUSTDOCFLAGS: --cfg linux_raw
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default nightly
     - run: cargo test --all-features --workspace
 
@@ -286,8 +268,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default 1.70
 
     - name: Use specific dependency versions for Rust 1.70 compatibility.
@@ -306,8 +286,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: true
     - run: rustup install --default nightly
     - run: cargo install cargo-fuzz --vers "^0.13"
     - run: cargo fetch
