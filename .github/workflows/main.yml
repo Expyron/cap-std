@@ -278,20 +278,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        build: [ubuntu, windows]
-        include:
-          - build: ubuntu
-            os: ubuntu-latest
-            rust: nightly
-          - build: windows
-            os: windows-latest
-            rust: nightly
-
+        os: [ubuntu-latest, windows-latest]
     steps:
     - uses: actions/checkout@v4
       with:
         submodules: true
-    - run: rustup install --default ${{ matrix.rust }}
+    - run: rustup install --default nightly
     - run: cargo test --all-features --workspace
 
   test_musl:
