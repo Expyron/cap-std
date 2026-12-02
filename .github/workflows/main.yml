@@ -300,9 +300,7 @@ jobs:
 
     # Don't use --all-features because some of the features have dependencies
     # that don't work on newer Rust versions.
-    - run: cargo test --workspace --features=fs_utf8,arf_strings
-      env:
-        RUST_BACKTRACE: 1
+    - run: RUST_BACKTRACE=1 cargo test --workspace --features=fs_utf8,arf_strings
 
   fuzz_targets:
     name: Fuzz Targets
