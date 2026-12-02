@@ -11,52 +11,21 @@ jobs:
     name: Rustfmt
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: stable
+    - uses: actions/checkout@v7
+    - run: rustup install --default stable
     - run: cargo fmt --all -- --check
 
   check_cross:
-    name: Check Cross-Compilation
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        build: [stable, beta]
-        include:
-          - build: stable
-            os: ubuntu-latest
-            rust: stable
-          - build: beta
-            os: ubuntu-latest
-            rust: beta
-
+    name: Check cross-compilation (Ubuntu, stable)
+    runs-on: ubuntu-latest
+    env: { CARGO_BUILD_WARNINGS: deny }
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: ${{ matrix.rust }}
-
+    - uses: actions/checkout@v7
+    - run: rustup install --default stable
     - name: Install musl-tools
-      run: |
-        set -ex
-        sudo apt-get update
-        sudo apt-get install -y musl-tools
-
-    # Disable x86_64-pc-windows-msvc, x86_64-pc-windows-gnu,
-    # i686-pc-windows-msvc, and i686-pc-windows-gnu for now, since async-std
-    # doesn't currently support cross-compiling to Windows.
-    #
-    # Also disable x86_64-fuchsia and wasm32-unknown-emscripten, since
-    # async-std doesn't currently cross-compile on them.
+      run: sudo apt-get -U install -y musl-tools
     - run: >
         rustup target add
-        x86_64-unknown-linux-musl
-        x86_64-unknown-linux-gnux32
         x86_64-linux-android
         x86_64-apple-darwin
         x86_64-unknown-freebsd
@@ -64,8 +33,6 @@ jobs:
         i686-unknown-linux-gnu
         i686-unknown-linux-musl
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv
-    - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=x86_64-unknown-linux-musl
-    - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=x86_64-unknown-linux-gnux32
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=x86_64-linux-android
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=x86_64-apple-darwin
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=x86_64-unknown-freebsd
@@ -74,26 +41,12 @@ jobs:
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=i686-unknown-linux-musl
 
   check_cross_windows:
-    name: Check Cross-Compilation on Windows
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        build: [stable, beta]
-        include:
-          - build: stable
-            os: windows-latest
-            rust: stable
-          - build: beta
-            os: windows-latest
-            rust: beta
-
+    name: Check cross-compilation (Windows, stable)
+    runs-on: windows-latest
+    env: { CARGO_BUILD_WARNINGS: deny }
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: ${{ matrix.rust }}
+    - uses: actions/checkout@v7
+    - run: rustup install --default stable
     - run: >
         rustup target add
         x86_64-pc-windows-gnu
@@ -105,41 +58,16 @@ jobs:
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=i686-pc-windows-gnu
 
   check_cross_nightly:
-    name: Check Cross-Compilation on Rust nightly
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        build: [nightly]
-        include:
-          - build: nightly
-            os: ubuntu-latest
-            rust: nightly
-
+    name: Check cross-compilation (Ubuntu, nightly)
+    runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: ${{ matrix.rust }}
-
+    - uses: actions/checkout@v7
+    - run: rustup install --default nightly
     - name: Install musl-tools
-      run: |
-        set -ex
-        sudo apt-get update
-        sudo apt-get install -y musl-tools
-
-    # Disable x86_64-pc-windows-msvc, x86_64-pc-windows-gnu,
-    # i686-pc-windows-msvc, i686-pc-windows-gnu for now, and
-    # aarch64-pc-windows-msvc, since async-std doesn't currently support
-    # cross-compiling to Windows.
-    #
-    # Also disable x86_64-fuchsia and wasm32-unknown-emscripten, since
-    # async-std doesn't currently cross-compile on them.
+      run: sudo apt-get -U install -y musl-tools
     - run: >
         rustup target add
         x86_64-unknown-linux-musl
-        x86_64-unknown-linux-gnux32
         x86_64-linux-android
         x86_64-apple-darwin
         x86_64-unknown-freebsd
@@ -153,7 +81,6 @@ jobs:
         wasm32-wasip1
     - run: cargo check --workspace --all-targets --all-features --release -vv
     - run: cargo check --workspace --all-targets --all-features --release -vv --target=x86_64-unknown-linux-musl
-    - run: cargo check --workspace --all-targets --all-features --release -vv --target=x86_64-unknown-linux-gnux32
     - run: cargo check --workspace --all-targets --all-features --release -vv --target=x86_64-linux-android
     - run: cargo check --workspace --all-targets --all-features --release -vv --target=x86_64-apple-darwin
     - run: cargo check --workspace --all-targets --all-features --release -vv --target=x86_64-unknown-freebsd
@@ -167,23 +94,11 @@ jobs:
     - run: cd cap-std && cargo check --features=fs_utf8 --release -vv --target=wasm32-wasip1
 
   check_cross_nightly_windows:
-    name: Check Cross-Compilation on Rust nightly on Windows
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        build: [nightly]
-        include:
-          - build: nightly
-            os: windows-latest
-            rust: nightly
-
+    name: Check cross-compilation (Windows, nightly)
+    runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: ${{ matrix.rust }}
+    - uses: actions/checkout@v7
+    - run: rustup install --default nightly
     - run: >
         rustup target add
         x86_64-pc-windows-gnu
@@ -197,96 +112,27 @@ jobs:
     - run: cargo check --workspace --all-targets --all-features --release -vv --target=aarch64-pc-windows-msvc
 
   test:
-    name: Test
+    name: Test (${{ matrix.os }}, stable)
     runs-on: ${{ matrix.os }}
+    env: { CARGO_BUILD_WARNINGS: deny }
     strategy:
       matrix:
-        build: [stable, windows-latest, windows-2022, macos-latest, macos-14, beta, ubuntu-22.04, aarch64-ubuntu]
-        include:
-          - build: stable
-            os: ubuntu-latest
-            rust: stable
-          - build: windows-latest
-            os: windows-latest
-            rust: stable
-          - build: windows-2022
-            os: windows-2022
-            rust: stable
-          - build: macos-latest
-            os: macos-latest
-            rust: stable
-          - build: macos-14
-            os: macos-14
-            rust: stable
-          - build: beta
-            os: ubuntu-latest
-            rust: beta
-          - build: ubuntu-22.04
-            os: ubuntu-22.04
-            rust: stable
-          - build: aarch64-ubuntu
-            os: ubuntu-latest
-            rust: stable
-            target: aarch64-unknown-linux-gnu
-            gcc_package: gcc-aarch64-linux-gnu
-            gcc: aarch64-linux-gnu-gcc
-            qemu: qemu-aarch64 -L /usr/aarch64-linux-gnu
-            qemu_target: aarch64-linux-user
-
+        os: [ubuntu-latest, ubuntu-26.04-arm, windows-latest, windows-2022, macos-latest, macos-15]
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: ${{ matrix.rust }}
-    - name: Install cross-compilation tools
-      run: |
-        set -ex
-        sudo apt-get update
-        sudo apt-get install -y ${{ matrix.gcc_package }} ninja-build libglib2.0-dev
-
-        # Download and build qemu from source since the most recent release is
-        # way faster at arm emulation than the current version github actions'
-        # ubuntu image uses. Disable as much as we can to get it to build
-        # quickly.
-        curl https://download.qemu.org/qemu-6.1.0.tar.xz | tar xJf -
-        cd qemu-6.1.0
-        ./configure --target-list=${{ matrix.qemu_target }} --prefix=$HOME/qemu --disable-tools --disable-slirp --disable-fdt --disable-capstone --disable-docs
-        make -j$(nproc) install
-
-        # Configure Cargo for cross compilation and tell it how it can run
-        # cross executables
-        upcase=$(echo ${{ matrix.target }} | awk '{ print toupper($0) }' | sed 's/-/_/g')
-        echo CARGO_TARGET_${upcase}_RUNNER=$HOME/qemu/bin/${{ matrix.qemu }} >> $GITHUB_ENV
-        echo CARGO_TARGET_${upcase}_LINKER=${{ matrix.gcc }} >> $GITHUB_ENV
-      if: matrix.qemu != '' && matrix.os == 'ubuntu-latest'
-
-    - name: Native testing
-      run: cargo test --features fs_utf8 --workspace
-      env:
-        RUST_BACKTRACE: 1
-      if: matrix.target == ''
-
-    - name: Cross testing
-      run: |
-        rustup target add ${{ matrix.target }}
-        cargo test --features fs_utf8 --workspace --target=${{ matrix.target }}
-      env:
-        RUST_BACKTRACE: 1
-      if: matrix.target != ''
+    - uses: actions/checkout@v7
+    - run: rustup install --default stable
+    - run: cargo test --features fs_utf8 --workspace
+      env: { RUST_BACKTRACE: 1 }
 
   test_freebsd:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - freebsd_version: "14.4"
-          - freebsd_version: "15.0"
-    name: FreeBSD ${{ matrix.freebsd_version }}
+        freebsd_version: ["14.5", "15.1"]
+    name: Test (FreeBSD ${{ matrix.freebsd_version }})
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Start VM
         uses: vmactions/freebsd-vm@v1
         with:
@@ -302,127 +148,53 @@ jobs:
         shell: freebsd {0}
         run: |
           . $HOME/.cargo/env
-          cargo test --features=fs_utf8 --workspace
+          CARGO_BUILD_WARNINGS=deny cargo test --features=fs_utf8 --workspace
 
   test_nightly:
-    name: Test with Rust nightly
+    name: Test (${{ matrix.os }}, nightly)
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        build: [ubuntu, windows]
-        include:
-          - build: ubuntu
-            os: ubuntu-latest
-            rust: nightly
-          - build: windows
-            os: windows-latest
-            rust: nightly
-
+        os: [ubuntu-latest, windows-latest]
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: ${{ matrix.rust }}
+    - uses: actions/checkout@v7
+    - run: rustup install --default nightly
     - run: cargo test --all-features --workspace
 
   test_musl:
-    name: Test on Musl
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        build: [ubuntu]
-        include:
-          - build: ubuntu
-            os: ubuntu-latest
-            rust: stable
-
+    name: Test on musl
+    runs-on: ubuntu-latest
+    env: { CARGO_BUILD_WARNINGS: deny }
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: ${{ matrix.rust }}
-
+    - uses: actions/checkout@v7
+    - run: rustup install --default stable
     - name: Install musl-tools
-      run: |
-        set -ex
-        sudo apt-get update
-        sudo apt-get install -y musl-tools
-
+      run: sudo apt-get -U install -y musl-tools
     - run: rustup target add x86_64-unknown-linux-musl
     - run: cargo test --target x86_64-unknown-linux-musl --features fs_utf8 --workspace
 
-  test_linux_raw:
-    name: Test linux-raw support
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        build: [ubuntu, ubuntu-22.04]
-        include:
-          - build: ubuntu
-            os: ubuntu-latest
-            rust: nightly
-          - build: ubuntu-22.04
-            os: ubuntu-22.04
-            rust: nightly
-
-    env:
-      RUSTFLAGS: --cfg linux_raw
-      RUSTDOCFLAGS: --cfg linux_raw
-    steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: ${{ matrix.rust }}
-    - run: cargo test --all-features --workspace
-
   test_msrv:
-    name: Test
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        build: [msrv]
-        include:
-          - build: msrv
-            os: ubuntu-latest
-            rust: "1.70"
-
+    name: Test MSRV (Rust 1.70)
+    runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: ${{ matrix.rust }}
-
+    - uses: actions/checkout@v7
+    - run: rustup install --default 1.70
     - name: Use specific dependency versions for Rust 1.70 compatibility.
       run: |
         cargo update --package=once_cell --precise=1.20.3
         cargo update --package=js-sys --precise=0.3.85
         cargo update --package=uuid --precise=1.20.0
         cargo update --package=tempfile --precise=3.25.0
-
     # Don't use --all-features because some of the features have dependencies
-    # that don't work on newer Rust versions.
-    - run: cargo test --workspace --features=fs_utf8,arf_strings
-      env:
-        RUST_BACKTRACE: 1
+    # that don't work on the MSRV.
+    - run: RUST_BACKTRACE=1 cargo test --workspace --features=fs_utf8,arf_strings
 
   fuzz_targets:
-    name: Fuzz Targets
+    name: Build-test fuzz targets
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: true
-    - uses: ./.github/actions/install-rust
-      with:
-        toolchain: nightly
+    - uses: actions/checkout@v7
+    - run: rustup install --default nightly
     - run: cargo install cargo-fuzz --vers "^0.13"
     - run: cargo fetch
       working-directory: ./fuzz

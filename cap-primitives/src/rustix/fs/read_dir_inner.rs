@@ -3,9 +3,8 @@ use crate::fs::{
     remove_dir_unchecked, remove_file_unchecked, stat_unchecked, DirEntryInner, FollowSymlinks,
     Metadata, OpenOptions, ReadDir,
 };
-use io_extras::os::rustix::{AsRawFd, FromRawFd, RawFd};
 use io_lifetimes::AsFd;
-use rustix::fd::OwnedFd;
+use rustix::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use rustix::fs::Dir;
 use std::ffi::OsStr;
 use std::mem::ManuallyDrop;
