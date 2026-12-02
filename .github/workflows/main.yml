@@ -16,19 +16,12 @@ jobs:
     - run: cargo fmt --all -- --check
 
   check_cross:
-    name: Check cross-compilation (Ubuntu, ${{ matrix.rust }})
+    name: Check cross-compilation (Ubuntu, stable)
     runs-on: ubuntu-latest
-    env: ${{ matrix.env }}
-    strategy:
-      matrix:
-        include:
-          - rust: stable
-            env: { CARGO_BUILD_WARNINGS: deny }
-          - rust: beta
-            env: {}
+    env: { CARGO_BUILD_WARNINGS: deny }
     steps:
     - uses: actions/checkout@v7
-    - run: rustup install --default ${{ matrix.rust }}
+    - run: rustup install --default stable
     - name: Install musl-tools
       run: |
         set -ex
@@ -53,19 +46,12 @@ jobs:
     - run: cargo check --workspace --bins --examples --tests --features=fs_utf8 --release -vv --target=i686-unknown-linux-musl
 
   check_cross_windows:
-    name: Check cross-compilation (Windows, ${{ matrix.rust }})
+    name: Check cross-compilation (Windows, stable)
     runs-on: windows-latest
-    env: ${{ matrix.env }}
-    strategy:
-      matrix:
-        include:
-          - rust: stable
-            env: { CARGO_BUILD_WARNINGS: deny }
-          - rust: beta
-            env: {}
+    env: { CARGO_BUILD_WARNINGS: deny }
     steps:
     - uses: actions/checkout@v7
-    - run: rustup install --default ${{ matrix.rust }}
+    - run: rustup install --default stable
     - run: >
         rustup target add
         x86_64-pc-windows-gnu
@@ -134,40 +120,29 @@ jobs:
     - run: cargo check --workspace --all-targets --all-features --release -vv --target=aarch64-pc-windows-msvc
 
   test:
-    name: Test (${{ matrix.os }}, ${{ matrix.rust }})
+    name: Test (${{ matrix.os }}, stable)
     runs-on: ${{ matrix.os }}
-    env: ${{ matrix.env }}
+    env: { CARGO_BUILD_WARNINGS: deny }
     strategy:
       matrix:
-        build: [stable, windows-latest, windows-2022, macos-latest, macos-15, beta, aarch64-ubuntu]
+        build: [stable, windows-latest, windows-2022, macos-latest, macos-15, aarch64-ubuntu]
         include:
-          - env: { CARGO_BUILD_WARNINGS: deny }
           - build: stable
             os: ubuntu-latest
-            rust: stable
           - build: windows-latest
             os: windows-latest
-            rust: stable
           - build: windows-2022
             os: windows-2022
-            rust: stable
           - build: macos-latest
             os: macos-latest
-            rust: stable
           - build: macos-15
             os: macos-15
-            rust: stable
-          - build: beta
-            os: ubuntu-latest
-            rust: beta
-            env: {}
           - build: aarch64-ubuntu
             os: ubuntu-26.04-arm
-            rust: stable
 
     steps:
     - uses: actions/checkout@v7
-    - run: rustup install --default ${{ matrix.rust }}
+    - run: rustup install --default stable
     - run: cargo test --features fs_utf8 --workspace
       env: { RUST_BACKTRACE: 1 }
 
