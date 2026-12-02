@@ -186,7 +186,7 @@ jobs:
         cargo update --package=uuid --precise=1.20.0
         cargo update --package=tempfile --precise=3.25.0
     # Don't use --all-features because some of the features have dependencies
-    # that don't work on newer Rust versions.
+    # that don't work on the MSRV.
     - run: RUST_BACKTRACE=1 cargo test --workspace --features=fs_utf8,arf_strings
 
   fuzz_targets:
