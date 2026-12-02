@@ -29,19 +29,11 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - run: rustup install --default ${{ matrix.rust }}
-
     - name: Install musl-tools
       run: |
         set -ex
         sudo apt-get update
         sudo apt-get install -y musl-tools
-
-    # Disable x86_64-pc-windows-msvc, x86_64-pc-windows-gnu,
-    # i686-pc-windows-msvc, and i686-pc-windows-gnu for now, since async-std
-    # doesn't currently support cross-compiling to Windows.
-    #
-    # Also disable x86_64-fuchsia and wasm32-unknown-emscripten, since
-    # async-std doesn't currently cross-compile on them.
     - run: >
         rustup target add
         x86_64-unknown-linux-musl
@@ -90,20 +82,11 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - run: rustup install --default nightly
-
     - name: Install musl-tools
       run: |
         set -ex
         sudo apt-get update
         sudo apt-get install -y musl-tools
-
-    # Disable x86_64-pc-windows-msvc, x86_64-pc-windows-gnu,
-    # i686-pc-windows-msvc, i686-pc-windows-gnu for now, and
-    # aarch64-pc-windows-msvc, since async-std doesn't currently support
-    # cross-compiling to Windows.
-    #
-    # Also disable x86_64-fuchsia and wasm32-unknown-emscripten, since
-    # async-std doesn't currently cross-compile on them.
     - run: >
         rustup target add
         x86_64-unknown-linux-musl
