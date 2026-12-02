@@ -318,15 +318,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        build: [ubuntu, ubuntu-22.04]
-        include:
-          - build: ubuntu
-            os: ubuntu-latest
-            rust: nightly
-          - build: ubuntu-22.04
-            os: ubuntu-22.04
-            rust: nightly
-
+        os: [ubuntu-latest, ubuntu-22.04]
     env:
       RUSTFLAGS: --cfg linux_raw
       RUSTDOCFLAGS: --cfg linux_raw
@@ -334,7 +326,7 @@ jobs:
     - uses: actions/checkout@v4
       with:
         submodules: true
-    - run: rustup install --default ${{ matrix.rust }}
+    - run: rustup install --default nightly
     - run: cargo test --all-features --workspace
 
   test_msrv:
