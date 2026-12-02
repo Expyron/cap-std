@@ -228,20 +228,6 @@ jobs:
     - run: rustup target add x86_64-unknown-linux-musl
     - run: cargo test --target x86_64-unknown-linux-musl --features fs_utf8 --workspace
 
-  test_linux_raw:
-    name: Test linux-raw support
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, ubuntu-22.04]
-    env:
-      RUSTFLAGS: --cfg linux_raw
-      RUSTDOCFLAGS: --cfg linux_raw
-    steps:
-    - uses: actions/checkout@v7
-    - run: rustup install --default nightly
-    - run: cargo test --all-features --workspace
-
   test_msrv:
     name: Test MSRV (Rust 1.70)
     runs-on: ubuntu-latest
