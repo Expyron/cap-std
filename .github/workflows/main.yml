@@ -19,21 +19,15 @@ jobs:
 
   check_cross:
     name: Check Cross-Compilation
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     env: ${{ matrix.env }}
     strategy:
       matrix:
-        build: [stable, beta]
         include:
-          - env: { CARGO_BUILD_WARNINGS: deny }
-          - build: stable
-            os: ubuntu-latest
-            rust: stable
-          - build: beta
-            os: ubuntu-latest
-            rust: beta
+          - rust: stable
+            env: { CARGO_BUILD_WARNINGS: deny }
+          - rust: beta
             env: {}
-
     steps:
     - uses: actions/checkout@v4
       with:
