@@ -20,7 +20,7 @@ directories = "6.0.0"
 rustix = { version = "1.0.0" }
 
 [target.'cfg(windows)'.dependencies.windows-sys]
-version = ">=0.60, <0.62"
+version = ">=0.60, <0.102"
 features = [
     "Win32_Foundation",
 ]
