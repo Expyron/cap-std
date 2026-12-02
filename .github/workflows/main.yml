@@ -196,7 +196,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        freebsd_version: ["14.4", "15.0"]
+        freebsd_version: ["14.5", "15.1"]
     name: Test (FreeBSD ${{ matrix.freebsd_version }})
     steps:
       - uses: actions/checkout@v7
