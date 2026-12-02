@@ -205,8 +205,7 @@ jobs:
         submodules: true
     - run: rustup install --default ${{ matrix.rust }}
     - run: cargo test --features fs_utf8 --workspace
-      env:
-        RUST_BACKTRACE: 1
+      env: { RUST_BACKTRACE: 1 }
 
   test_freebsd:
     runs-on: ubuntu-latest
